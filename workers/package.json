@@ -1,0 +1,21 @@
+{
+  "name": "@jewelwish/workers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JewelWish AI background jobs (in-process default, BullMQ/Redis adapter ready)",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "worker:once": "tsx src/index.ts --once",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@prisma/client": "file:../backend/node_modules/@prisma/client",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,488 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../backend/node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================================
+// Enums
+// =============================================================================
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MANAGER
+  STAFF
+}
+
+enum CustomerStatus {
+  ACTIVE
+  VIP
+  INACTIVE
+  OPTED_OUT
+}
+
+enum ConsentChannel {
+  WHATSAPP
+  VOICE
+}
+
+enum ConsentAction {
+  OPT_IN
+  OPT_OUT
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  MAKING_CHARGE_PERCENT
+}
+
+enum OfferStatus {
+  ACTIVE
+  SCHEDULED
+  EXPIRED
+  PAUSED
+}
+
+enum CampaignType {
+  BIRTHDAY
+  ANNIVERSARY
+  FESTIVAL
+  PROMOTIONAL
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  RUNNING
+  COMPLETED
+  CANCELLED
+}
+
+enum CampaignChannel {
+  WHATSAPP
+  VOICE
+  BOTH
+}
+
+enum RecipientStatus {
+  PENDING
+  SIMULATED_SENT
+  COMPLETED
+  SKIPPED_NO_CONSENT
+  FAILED
+}
+
+enum CallStatus {
+  QUEUED
+  SIMULATED_RINGING
+  COMPLETED
+  NO_ANSWER
+  FAILED
+  SKIPPED_NO_CONSENT
+}
+
+enum MessageChannel {
+  WHATSAPP
+}
+
+enum MessageStatus {
+  QUEUED
+  SIMULATED_SENT
+  DELIVERED
+  READ
+  FAILED
+  SKIPPED_NO_CONSENT
+}
+
+enum MediaAssetType {
+  GREETING_CARD
+  OFFER_BANNER
+  STORE_LOGO
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+// =============================================================================
+// Models
+// =============================================================================
+
+model Tenant {
+  id                  String   @id @default(uuid()) @db.Uuid
+  name                String
+  slug                String   @unique
+  tagline             String?
+  logoUrl             String?  @map("logo_url")
+  primaryColor        String   @default("#C9A45C") @map("primary_color")
+  phone               String?
+  email               String?
+  address             String?
+  city                String?
+  state               String?
+  currency            String   @default("INR")
+  timezone            String   @default("Asia/Kolkata")
+  defaultLanguage     String   @default("en") @map("default_language")
+  simulationMode      Boolean  @default(true) @map("simulation_mode")
+  whatsappBusinessId        String?  @map("whatsapp_business_id")
+  whatsappPhoneId           String?  @map("whatsapp_phone_id")
+  whatsappDisplayName       String?  @map("whatsapp_display_name")
+  whatsappAccessTokenEnc    String?  @map("whatsapp_access_token_enc")
+  whatsappWebhookSecretEnc  String?  @map("whatsapp_webhook_secret_enc")
+  whatsappVerifyToken       String?  @map("whatsapp_verify_token")
+  whatsappLiveEnabled       Boolean  @default(false) @map("whatsapp_live_enabled")
+  whatsappAutoDailyBirthday Boolean  @default(false) @map("whatsapp_auto_daily_birthday")
+  whatsappAutoSendHourIst   Int      @default(10) @map("whatsapp_auto_send_hour_ist")
+  exotelCallerId            String?  @map("exotel_caller_id")
+  isActive            Boolean  @default(true) @map("is_active")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  users              User[]
+  customers          Customer[]
+  consentRecords     ConsentRecord[]
+  storeRates         StoreRate[]
+  offers             Offer[]
+  campaigns          Campaign[]
+  campaignRecipients CampaignRecipient[]
+  calls              Call[]
+  messages           Message[]
+  mediaAssets        MediaAsset[]
+  subscriptions      Subscription[]
+  auditLogs          AuditLog[]
+
+  @@map("tenants")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  fullName     String    @map("full_name")
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         UserRole  @default(ADMIN)
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  updatedRates StoreRate[]  @relation("RateUpdatedBy")
+  offers       Offer[]      @relation("OfferCreatedBy")
+  campaigns    Campaign[]   @relation("CampaignCreatedBy")
+  mediaAssets  MediaAsset[] @relation("AssetCreatedBy")
+  auditLogs    AuditLog[]
+
+  @@index([tenantId])
+  @@map("users")
+}
+
+model Customer {
+  id                String         @id @default(uuid()) @db.Uuid
+  tenantId          String         @map("tenant_id") @db.Uuid
+  fullName          String         @map("full_name")
+  mobileNumber      String         @map("mobile_number")
+  email             String?
+  birthday          DateTime       @db.Date
+  anniversaryDate   DateTime?      @map("anniversary_date") @db.Date
+  preferredLanguage String         @default("en") @map("preferred_language")
+  whatsappConsent   Boolean        @default(true) @map("whatsapp_consent")
+  voiceConsent      Boolean        @default(true) @map("voice_consent")
+  optedOutAt        DateTime?      @map("opted_out_at")
+  status            CustomerStatus @default(ACTIVE)
+  notes             String?
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  consentRecords     ConsentRecord[]
+  campaignRecipients CampaignRecipient[]
+  calls              Call[]
+  messages           Message[]
+  mediaAssets        MediaAsset[]
+
+  @@unique([tenantId, mobileNumber])
+  @@index([tenantId, status])
+  @@index([tenantId, birthday])
+  @@index([tenantId, anniversaryDate])
+  @@index([tenantId, preferredLanguage])
+  @@map("customers")
+}
+
+model ConsentRecord {
+  id         String         @id @default(uuid()) @db.Uuid
+  tenantId   String         @map("tenant_id") @db.Uuid
+  customerId String         @map("customer_id") @db.Uuid
+  channel    ConsentChannel
+  action     ConsentAction
+  source     String         @default("DASHBOARD")
+  notes      String?
+  recordedAt DateTime       @default(now()) @map("recorded_at")
+  createdAt  DateTime       @default(now()) @map("created_at")
+  updatedAt  DateTime       @updatedAt @map("updated_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, customerId])
+  @@index([tenantId, channel, recordedAt])
+  @@map("consent_records")
+}
+
+model StoreRate {
+  id              String   @id @default(uuid()) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  gold24kPerGram  Decimal  @map("gold_24k_per_gram") @db.Decimal(12, 2)
+  gold22kPerGram  Decimal  @map("gold_22k_per_gram") @db.Decimal(12, 2)
+  gold18kPerGram  Decimal  @map("gold_18k_per_gram") @db.Decimal(12, 2)
+  silverPerGram   Decimal  @map("silver_per_gram") @db.Decimal(12, 2)
+  currency        String   @default("INR")
+  effectiveDate   DateTime @map("effective_date") @db.Date
+  isSampleRate    Boolean  @default(true) @map("is_sample_rate")
+  notes           String?
+  updatedByUserId String?  @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  tenant        Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  updatedByUser User?  @relation("RateUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, effectiveDate])
+  @@index([tenantId, createdAt])
+  @@map("store_rates")
+}
+
+model Offer {
+  id                   String       @id @default(uuid()) @db.Uuid
+  tenantId             String       @map("tenant_id") @db.Uuid
+  name                 String
+  description          String
+  discountType         DiscountType @map("discount_type")
+  discountValue        Decimal      @map("discount_value") @db.Decimal(12, 2)
+  makingChargeDiscount Decimal?     @map("making_charge_discount") @db.Decimal(5, 2)
+  promoCode            String?      @map("promo_code")
+  startDate            DateTime     @map("start_date") @db.Date
+  expiryDate           DateTime     @map("expiry_date") @db.Date
+  status               OfferStatus  @default(ACTIVE)
+  createdByUserId      String?      @map("created_by_user_id") @db.Uuid
+  createdAt            DateTime     @default(now()) @map("created_at")
+  updatedAt            DateTime     @updatedAt @map("updated_at")
+
+  tenant        Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdByUser User?        @relation("OfferCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  campaigns     Campaign[]
+  mediaAssets   MediaAsset[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, expiryDate])
+  @@map("offers")
+}
+
+model Campaign {
+  id                  String          @id @default(uuid()) @db.Uuid
+  tenantId            String          @map("tenant_id") @db.Uuid
+  name                String
+  type                CampaignType
+  status              CampaignStatus  @default(DRAFT)
+  channel             CampaignChannel @default(BOTH)
+  isSimulated         Boolean         @default(true) @map("is_simulated")
+  greetingMessage     String          @map("greeting_message")
+  language            String          @default("en")
+  offerId             String?         @map("offer_id") @db.Uuid
+  includeRates        Boolean         @default(true) @map("include_rates")
+  includeGreetingCard Boolean         @default(true) @map("include_greeting_card")
+  templateKey         String          @default("royal-velvet-gold") @map("template_key")
+  scheduledAt         DateTime?       @map("scheduled_at")
+  executedAt          DateTime?       @map("executed_at")
+  completedAt         DateTime?       @map("completed_at")
+  createdByUserId     String?         @map("created_by_user_id") @db.Uuid
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
+
+  tenant        Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  offer         Offer?              @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  createdByUser User?               @relation("CampaignCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  recipients    CampaignRecipient[]
+  calls         Call[]
+  messages      Message[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, type])
+  @@index([tenantId, createdAt])
+  @@map("campaigns")
+}
+
+model CampaignRecipient {
+  id                  String          @id @default(uuid()) @db.Uuid
+  tenantId            String          @map("tenant_id") @db.Uuid
+  campaignId          String          @map("campaign_id") @db.Uuid
+  customerId          String          @map("customer_id") @db.Uuid
+  status              RecipientStatus @default(PENDING)
+  personalizedMessage String?         @map("personalized_message")
+  voiceStatus         CallStatus?     @map("voice_status")
+  whatsappStatus      MessageStatus?  @map("whatsapp_status")
+  mediaAssetId        String?         @map("media_asset_id") @db.Uuid
+  processedAt         DateTime?       @map("processed_at")
+  errorMessage        String?         @map("error_message")
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  campaign   Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  customer   Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset? @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
+
+  @@unique([campaignId, customerId])
+  @@index([tenantId, campaignId])
+  @@index([tenantId, customerId])
+  @@map("campaign_recipients")
+}
+
+model Call {
+  id              String     @id @default(uuid()) @db.Uuid
+  tenantId        String     @map("tenant_id") @db.Uuid
+  customerId      String     @map("customer_id") @db.Uuid
+  campaignId      String?    @map("campaign_id") @db.Uuid
+  provider        String     @default("mock-exotel")
+  externalCallId  String?    @map("external_call_id")
+  isSimulated     Boolean    @default(true) @map("is_simulated")
+  status          CallStatus @default(QUEUED)
+  language        String     @default("en")
+  durationSeconds Int        @default(0) @map("duration_seconds")
+  scriptSummary   String?    @map("script_summary")
+  transcript      Json?
+  startedAt       DateTime?  @map("started_at")
+  endedAt         DateTime?  @map("ended_at")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status])
+  @@index([tenantId, customerId])
+  @@index([tenantId, campaignId])
+  @@index([tenantId, createdAt])
+  @@map("calls")
+}
+
+model Message {
+  id                String         @id @default(uuid()) @db.Uuid
+  tenantId          String         @map("tenant_id") @db.Uuid
+  customerId        String         @map("customer_id") @db.Uuid
+  campaignId        String?        @map("campaign_id") @db.Uuid
+  mediaAssetId      String?        @map("media_asset_id") @db.Uuid
+  channel           MessageChannel @default(WHATSAPP)
+  provider          String         @default("mock-whatsapp")
+  externalMessageId String?        @map("external_message_id")
+  isSimulated       Boolean        @default(true) @map("is_simulated")
+  templateName      String?        @map("template_name")
+  language          String         @default("en")
+  body                String
+  direction           String         @default("OUTBOUND")
+  providerRawResponse Json?          @map("provider_raw_response")
+  status              MessageStatus  @default(QUEUED)
+  sentAt            DateTime?      @map("sent_at")
+  deliveredAt       DateTime?      @map("delivered_at")
+  readAt            DateTime?      @map("read_at")
+  errorMessage      String?        @map("error_message")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer   Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  campaign   Campaign?   @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  mediaAsset MediaAsset? @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status])
+  @@index([tenantId, customerId])
+  @@index([tenantId, campaignId])
+  @@index([tenantId, createdAt])
+  @@map("messages")
+}
+
+model MediaAsset {
+  id              String         @id @default(uuid()) @db.Uuid
+  tenantId        String         @map("tenant_id") @db.Uuid
+  customerId      String?        @map("customer_id") @db.Uuid
+  offerId         String?        @map("offer_id") @db.Uuid
+  type            MediaAssetType @default(GREETING_CARD)
+  templateKey     String?        @map("template_key")
+  language        String         @default("en")
+  recipientName   String?        @map("recipient_name")
+  fileName        String         @map("file_name")
+  filePath        String         @map("file_path")
+  mimeType        String         @default("image/png") @map("mime_type")
+  fileSizeBytes   Int            @default(0) @map("file_size_bytes")
+  metadata        Json?
+  createdByUserId String?        @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer           Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  offer              Offer?              @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  createdByUser      User?               @relation("AssetCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  campaignRecipients CampaignRecipient[]
+  messages           Message[]
+
+  @@index([tenantId, type])
+  @@index([tenantId, createdAt])
+  @@map("media_assets")
+}
+
+model Subscription {
+  id           String             @id @default(uuid()) @db.Uuid
+  tenantId     String             @map("tenant_id") @db.Uuid
+  planName               String             @map("plan_name")
+  planCode               String             @default("GROWTH") @map("plan_code")
+  status                 SubscriptionStatus @default(TRIAL)
+  monthlyPrice           Decimal            @map("monthly_price") @db.Decimal(12, 2)
+  currency               String             @default("INR")
+  billingCycle           String             @default("MONTHLY") @map("billing_cycle")
+  maxCustomers           Int                @default(1000) @map("max_customers")
+  maxCampaigns           Int                @default(50) @map("max_campaigns")
+  monthlyWhatsappQuota   Int                @default(5000) @map("monthly_whatsapp_quota")
+  whatsappUsedThisMonth  Int                @default(0) @map("whatsapp_used_this_month")
+  razorpayCustomerId     String?            @map("razorpay_customer_id")
+  razorpaySubscriptionId String?            @map("razorpay_subscription_id")
+  startsAt     DateTime           @map("starts_at")
+  renewsAt     DateTime           @map("renews_at")
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+  @@map("subscriptions")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json?
+  ipAddress  String?  @map("ip_address")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, entityType])
+  @@map("audit_logs")
+}

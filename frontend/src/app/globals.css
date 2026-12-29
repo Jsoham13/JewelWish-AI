@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Obsidian Dark Surfaces */
+  --jw-charcoal-950: 9 9 11;       /* #09090B */
+  --jw-charcoal-900: 13 13 15;     /* #0D0D0F */
+  --jw-charcoal-850: 18 18 22;     /* #121216 */
+  --jw-charcoal-800: 22 22 27;     /* #16161B */
+  --jw-charcoal-750: 28 28 34;     /* #1C1C22 */
+  --jw-charcoal-700: 36 36 44;     /* #24242C */
+  --jw-charcoal-600: 50 50 61;     /* #32323D */
+
+  /* Champagne Gold Accents */
+  --jw-gold-200: 242 226 189;      /* #F2E2BD */
+  --jw-gold-300: 229 201 139;      /* #E5C98B */
+  --jw-gold-400: 212 176 106;      /* #D4B06A */
+  --jw-gold-500: 201 164 92;       /* #C9A45C */
+  --jw-gold-600: 168 132 63;       /* #A8843F */
+  --jw-gold-700: 130 100 45;       /* #82642D */
+
+  /* Ivory Typography */
+  --jw-ivory: 245 242 235;         /* #F5F2EB */
+  --jw-ivory-muted: 181 174 162;   /* #B5AEA2 */
+  --jw-ivory-dim: 133 127 117;     /* #857F75 */
+
+  --jw-shadow-luxury: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+  --jw-grid-stroke: #24242c;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+
+  /* Warm Alabaster / Champagne Light Surfaces */
+  --jw-charcoal-950: 243 239 231;  /* #F3EFE7 sidebar & header */
+  --jw-charcoal-900: 250 248 243;  /* #FAF8F3 page canvas */
+  --jw-charcoal-850: 255 255 255;  /* #FFFFFF modals & popovers */
+  --jw-charcoal-800: 255 255 255;  /* #FFFFFF cards */
+  --jw-charcoal-750: 244 240 232;  /* #F4F0E8 hover & subtle surface */
+  --jw-charcoal-700: 229 222 208;  /* #E5DED0 hairline borders */
+  --jw-charcoal-600: 208 198 180;  /* #D0C6B4 input borders */
+
+  /* Deeper Burnished Gold for High Contrast on Light Paper */
+  --jw-gold-200: 112 80 20;        /* #705014 */
+  --jw-gold-300: 138 101 29;       /* #8A651D */
+  --jw-gold-400: 158 117 36;       /* #9E7524 */
+  --jw-gold-500: 184 141 50;       /* #B88D32 */
+  --jw-gold-600: 150 112 34;       /* #967022 */
+  --jw-gold-700: 115 84 22;        /* #735416 */
+
+  /* Rich Espresso Typography */
+  --jw-ivory: 24 22 19;            /* #181613 */
+  --jw-ivory-muted: 82 76 67;      /* #524C43 */
+  --jw-ivory-dim: 122 114 102;     /* #7A7266 */
+
+  --jw-shadow-luxury: 0 10px 28px -14px rgba(56, 44, 24, 0.14);
+  --jw-grid-stroke: #e5ded0;
+}
+
+@layer base {
+  html,
+  body {
+    @apply bg-charcoal-900 text-ivory antialiased transition-colors duration-150;
+  }
+
+  * {
+    @apply border-charcoal-700;
+  }
+
+  ::selection {
+    background-color: rgb(var(--jw-gold-500) / 0.28);
+    color: rgb(var(--jw-ivory));
+  }
+}
+
+@layer utilities {
+  .luxury-card {
+    @apply rounded-xl border border-charcoal-700/80 bg-charcoal-800/95 shadow-luxury;
+  }
+
+  .gold-hairline {
+    border-color: rgb(var(--jw-gold-500) / 0.24);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgb(var(--jw-gold-500) / 0.28);
+    border-radius: 9999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--jw-gold-500) / 0.45);
+  }
+}

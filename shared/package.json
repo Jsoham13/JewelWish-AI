@@ -1,0 +1,17 @@
+{
+  "name": "@jewelwish/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared TypeScript types, enums, and constants for JewelWish AI",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

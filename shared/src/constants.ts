@@ -1,0 +1,253 @@
+import type {
+  GreetingTemplate,
+  LanguageOption,
+  SaaSPlanDefinition,
+  WhatsAppTemplateDefinition,
+} from './types';
+
+export const SUPPORTED_LANGUAGES: LanguageOption[] = [
+  {
+    code: 'en',
+    name: 'English',
+    nativeName: 'English',
+    birthdayHeadline: 'Warmest Birthday Wishes',
+    anniversaryHeadline: 'Happy Anniversary',
+    festivalHeadline: 'Season’s Golden Greetings',
+    promotionalHeadline: 'An Exclusive Invitation',
+    defaultGreeting:
+      'Wishing you a year filled with timeless brilliance, prosperity, and joy.',
+  },
+  {
+    code: 'hi',
+    name: 'Hindi',
+    nativeName: 'हिन्दी',
+    birthdayHeadline: 'जन्मदिन की हार्दिक शुभकामनाएँ',
+    anniversaryHeadline: 'सालगिरह की हार्दिक शुभकामनाएँ',
+    festivalHeadline: 'शुभ उत्सव की शुभकामनाएँ',
+    promotionalHeadline: 'आपके लिए विशेष निमंत्रण',
+    defaultGreeting:
+      'हम आपके सुख, समृद्धि और उज्ज्वल भविष्य की मंगलकामना करते हैं।',
+  },
+  {
+    code: 'mr',
+    name: 'Marathi',
+    nativeName: 'मराठी',
+    birthdayHeadline: 'वाढदिवसाच्या हार्दिक शुभेच्छा',
+    anniversaryHeadline: 'लग्नाच्या वाढदिवसाच्या शुभेच्छा',
+    festivalHeadline: 'सणाच्या सुवर्ण शुभेच्छा',
+    promotionalHeadline: 'खास निमंत्रण आपल्यासाठी',
+    defaultGreeting:
+      'आपल्या आयुष्यात सुख, समृद्धी आणि सुवर्ण क्षण नांदोत हीच सदिच्छा.',
+  },
+  {
+    code: 'gu',
+    name: 'Gujarati',
+    nativeName: 'ગુજરાતી',
+    birthdayHeadline: 'જન્મદિવસની હાર્દિક શુભેચ્છાઓ',
+    anniversaryHeadline: 'લગ્ન વર્ષગાંઠની શુભેચ્છાઓ',
+    festivalHeadline: 'શુભ ઉત્સવની શુભેચ્છાઓ',
+    promotionalHeadline: 'આપના માટે ખાસ આમંત્રણ',
+    defaultGreeting:
+      'આપનું જીવન સોનેરી ખુશીઓ, સમૃદ્ધિ અને આનંદથી ભરેલું રહે તેવી શુભેચ્છા.',
+  },
+  {
+    code: 'ta',
+    name: 'Tamil',
+    nativeName: 'தமிழ்',
+    birthdayHeadline: 'இனிய பிறந்தநாள் நல்வாழ்த்துக்கள்',
+    anniversaryHeadline: 'இனிய திருமண நாள் நல்வாழ்த்துக்கள்',
+    festivalHeadline: 'இனிய திருநாள் நல்வாழ்த்துக்கள்',
+    promotionalHeadline: 'உங்களுக்கான சிறப்பு அழைப்பு',
+    defaultGreeting:
+      'உங்கள் வாழ்க்கை பொன்னான மகிழ்ச்சியும் வளமும் நிறைந்ததாக அமைய வாழ்த்துகிறோம்.',
+  },
+  {
+    code: 'te',
+    name: 'Telugu',
+    nativeName: 'తెలుగు',
+    birthdayHeadline: 'పుట్టినరోజు శుభాకాంక్షలు',
+    anniversaryHeadline: 'వివాహ వార్షికోత్సవ శుభాకాంక్షలు',
+    festivalHeadline: 'పండుగ శుభాకాంక్షలు',
+    promotionalHeadline: 'మీ కోసం ప్రత్యేక ఆహ్వానం',
+    defaultGreeting:
+      'మీ జీవితం బంగారు ఆనందం మరియు ఐశ్వర్యంతో విరాజిల్లాలని కోరుకుంటున్నాము.',
+  },
+  {
+    code: 'kn',
+    name: 'Kannada',
+    nativeName: 'ಕನ್ನಡ',
+    birthdayHeadline: 'ಹುಟ್ಟುಹಬ್ಬದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು',
+    anniversaryHeadline: 'ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವದ ಶುಭಾಶಯಗಳು',
+    festivalHeadline: 'ಹಬ್ಬದ ಸುವರ್ಣ ಶುಭಾಶಯಗಳು',
+    promotionalHeadline: 'ನಿಮಗಾಗಿ ವಿಶೇಷ ಆಹ್ವಾನ',
+    defaultGreeting:
+      'ನಿಮ್ಮ ಜೀವನವು ಸಂತೋಷ, ಸಮೃದ್ಧಿ ಮತ್ತು ಸುವರ್ಣ ಕ್ಷಣಗಳಿಂದ ತುಂಬಿರಲಿ ಎಂದು ಹಾರೈಸುತ್ತೇವೆ.',
+  },
+];
+
+export const LANGUAGE_MAP = Object.fromEntries(
+  SUPPORTED_LANGUAGES.map((lang) => [lang.code, lang]),
+) as Record<LanguageOption['code'], LanguageOption>;
+
+export const GREETING_TEMPLATES: GreetingTemplate[] = [
+  {
+    key: 'royal-velvet-gold',
+    name: 'Royal Velvet Gold',
+    subtitle: 'Deep charcoal velvet frame with double champagne-gold filigree',
+    category: 'BIRTHDAY',
+    backgroundPrimary: '#0E0D10',
+    backgroundSecondary: '#1B1714',
+    accentPrimary: '#D4B06A',
+    accentSecondary: '#8C6B2F',
+    textPrimary: '#F7F1E3',
+    textSecondary: '#C8BCA8',
+    borderStyle: 'double-frame',
+  },
+  {
+    key: 'champagne-heirloom',
+    name: 'Champagne Heirloom',
+    subtitle: 'Minimalist warm obsidian editorial layout with heirloom serif polish',
+    category: 'ALL',
+    backgroundPrimary: '#141311',
+    backgroundSecondary: '#221E18',
+    accentPrimary: '#E3C789',
+    accentSecondary: '#9E7E42',
+    textPrimary: '#FAF5EA',
+    textSecondary: '#C7BDAE',
+    borderStyle: 'minimal-heirloom',
+  },
+  {
+    key: 'heritage-arch',
+    name: 'Heritage Temple Arch',
+    subtitle: 'Inspired by classic Indian royal palace arches in burnished gold',
+    category: 'FESTIVAL',
+    backgroundPrimary: '#160E10',
+    backgroundSecondary: '#27171B',
+    accentPrimary: '#DDB76B',
+    accentSecondary: '#9A6F2E',
+    textPrimary: '#FAF0DE',
+    textSecondary: '#D2C0AC',
+    borderStyle: 'arch',
+  },
+  {
+    key: 'festive-diya-gold',
+    name: 'Festive Aureate Glow',
+    subtitle: 'Emerald-charcoal night backdrop with delicate corner lotus accents',
+    category: 'FESTIVAL',
+    backgroundPrimary: '#0D1513',
+    backgroundSecondary: '#162420',
+    accentPrimary: '#D8B36A',
+    accentSecondary: '#8C6E33',
+    textPrimary: '#F6F2E8',
+    textSecondary: '#BCC8C1',
+    borderStyle: 'lotus',
+  },
+  {
+    key: 'pearl-anniversary',
+    name: 'Pearl & Rose Gold',
+    subtitle: 'Warm espresso backdrop paired with soft rose-champagne borders',
+    category: 'ANNIVERSARY',
+    backgroundPrimary: '#161113',
+    backgroundSecondary: '#251C1F',
+    accentPrimary: '#DFB695',
+    accentSecondary: '#9A725A',
+    textPrimary: '#FAF2ED',
+    textSecondary: '#D2BFC0',
+    borderStyle: 'corner-filigree',
+  },
+];
+
+export const WHATSAPP_TEMPLATES: WhatsAppTemplateDefinition[] = [
+  {
+    name: 'jewelwish_birthday_greeting',
+    category: 'MARKETING',
+    language: 'en',
+    displayTitle: 'Birthday Greeting + Offer',
+    body: 'Warmest birthday wishes, {{1}}! From all of us at {{2}}, may your year shine brilliantly. Enjoy {{3}}. Sample 22K Gold Rate: {{4}}/g. Reply STOP to opt out.',
+    variables: ['Customer Name', 'Store Name', 'Offer Text', 'Sample 22K Rate'],
+    status: 'MOCK_APPROVED',
+  },
+  {
+    name: 'jewelwish_anniversary_wish',
+    category: 'MARKETING',
+    language: 'en',
+    displayTitle: 'Anniversary Celebration Wish',
+    body: 'Happy Anniversary, {{1}}! Celebrating another golden year of togetherness with {{2}}. Explore our curated heirlooms with {{3}}. Reply STOP to opt out.',
+    variables: ['Customer Name', 'Store Name', 'Offer Text'],
+    status: 'MOCK_APPROVED',
+  },
+  {
+    name: 'jewelwish_festive_gold_update',
+    category: 'MARKETING',
+    language: 'en',
+    displayTitle: 'Festive Invitation & Rates',
+    body: 'Season’s greetings from {{2}}, {{1}}! Today’s sample store rates — 24K: {{3}}/g, 22K: {{4}}/g. Special festive privilege: {{5}}. Reply STOP to opt out.',
+    variables: ['Customer Name', 'Store Name', '24K Rate', '22K Rate', 'Offer Text'],
+    status: 'MOCK_APPROVED',
+  },
+  {
+    name: 'jewelwish_daily_rates_bulletin',
+    category: 'UTILITY',
+    language: 'en',
+    displayTitle: 'Daily Gold & Silver Rate Update',
+    body: 'Hello {{1}}, here are today’s sample rates from {{2}}: 24K Gold {{3}}/g, 22K Gold {{4}}/g, 18K Gold {{5}}/g, Silver {{6}}/g. (Demo sample prices only.)',
+    variables: ['Customer Name', 'Store Name', '24K Rate', '22K Rate', '18K Rate', 'Silver Rate'],
+    status: 'PENDING_META_APPROVAL',
+  },
+];
+
+export const DEFAULT_STORE_TAGLINE = 'Timeless Gold & Heirloom Craftsmanship';
+
+export const SAAS_PLANS: SaaSPlanDefinition[] = [
+  {
+    code: 'STARTER',
+    name: 'Starter Boutique',
+    tagline: 'For single-showroom jewellery retailers starting WhatsApp automation',
+    monthlyPriceInr: 1999,
+    monthlyWhatsappQuota: 1000,
+    maxCustomers: 1000,
+    maxCampaigns: 30,
+    features: [
+      'Up to 1,000 customer profiles',
+      '1,000 WhatsApp messages / month',
+      'Greeting Studio PNG cards with store logo',
+      'Daily gold & silver rate sharing',
+      'Automatic STOP opt-out webhook',
+    ],
+  },
+  {
+    code: 'GROWTH',
+    name: 'Growth Showroom',
+    tagline: 'Best for busy jewellery stores running birthday & festive campaigns',
+    monthlyPriceInr: 4999,
+    monthlyWhatsappQuota: 5000,
+    maxCustomers: 5000,
+    maxCampaigns: 200,
+    recommended: true,
+    features: [
+      'Up to 5,000 customer profiles',
+      '5,000 WhatsApp messages / month',
+      'Automated daily birthday WhatsApp wishes',
+      'Dedicated Meta Cloud API credentials per store',
+      'Up to 10 staff accounts with RBAC',
+      'CSV import & engagement analytics',
+    ],
+  },
+  {
+    code: 'ROYAL_ENTERPRISE',
+    name: 'Royal Enterprise',
+    tagline: 'For multi-branch heritage jewellers & high-volume festive outreach',
+    monthlyPriceInr: 11999,
+    monthlyWhatsappQuota: 20000,
+    maxCustomers: 25000,
+    maxCampaigns: 1000,
+    features: [
+      'Up to 25,000 customer profiles',
+      '20,000 WhatsApp messages / month',
+      'Priority webhook & delivery monitoring',
+      'Dedicated onboarding & template approval support',
+      'Voice AI early access (Stage 2B)',
+    ],
+  },
+];
+
